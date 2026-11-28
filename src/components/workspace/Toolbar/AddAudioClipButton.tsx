@@ -5,12 +5,15 @@ import TooltipButton from "../TooltipButton";
 
 export default function AddAudioClipButton() {
   const addNodes = STORE_SELECTORS.addNodes();
-  const nodeCount = STORE_SELECTORS.nodeCount();
 
   return (
     <TooltipButton
       label="Add Audio Clip"
-      onClick={() => addNodes([initNode(nodeCount, { x: 50, y: 50 })])}
+      onClick={() =>
+        addNodes([
+          initNode(0, { x: 50, y: 50 }, undefined, crypto.randomUUID()),
+        ])
+      }
     >
       <BiPlus />
     </TooltipButton>

@@ -4,8 +4,6 @@ export default function StoreInspector() {
   const nodes = STORE_SELECTORS.nodes();
   const edges = STORE_SELECTORS.edges();
   const isPlaying = STORE_SELECTORS.isPlaying();
-  const nodeCount = STORE_SELECTORS.nodeCount();
-  const edgeCount = STORE_SELECTORS.edgeCount();
   const getOutputNodes = STORE_SELECTORS.getOutputNodes();
   // const nodeAudiodata = STORE_SELECTORS._nodeAudioData();
 
@@ -13,7 +11,7 @@ export default function StoreInspector() {
     <div className="react-flow__devtools-changelogger">
       <div className="react-flow__devtools-title">Store Inspector</div>
       <div className="react-flow__devtools-nodeinspector">
-        {nodeCount} nodes:
+        {nodes.length} nodes:
         {nodes.map(({ id, data }) => {
           return (
             <div key={id} className="react-flow__devtools-nodeinfo">
@@ -30,7 +28,7 @@ export default function StoreInspector() {
           );
         })}
         <br />
-        {edgeCount} edges:
+        {edges.length} edges:
         {edges.map(({ id, source, target }) => {
           return (
             <div key={id} className="react-flow__devtools-nodeinfo">

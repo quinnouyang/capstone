@@ -4,7 +4,7 @@ import STORE_SELECTORS from "../../store/store";
 
 export default function Sidebar() {
   const sidebarOpen = STORE_SELECTORS.sidebarOpen();
-  const idToNodes = STORE_SELECTORS.idToNodes();
+  const nodes = STORE_SELECTORS.nodes();
 
   return (
     <Box
@@ -23,9 +23,9 @@ export default function Sidebar() {
           <Accordion.Root
             multiple
             collapsible
-            value={Array.from(idToNodes.keys())}
+            value={nodes.map((node) => node.id)}
           >
-            {Array.from(idToNodes.values()).map(({ id, data }) => (
+            {nodes.map(({ id, data }) => (
               <Accordion.Item key={id} value={id}>
                 <Accordion.ItemTrigger>
                   <Icon>
