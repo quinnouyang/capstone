@@ -1,4 +1,4 @@
-import { addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
+import { applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
 import { StateCreator } from "zustand";
 import { INIT_EDGES, INIT_NODES, initEdge } from "../components/consts";
 import { upsertById } from "./utils";
@@ -38,7 +38,18 @@ export const createReactFlowSlice: StateCreator<
     set((state) => ({ nodes: upsertById(state.nodes, nodes) }));
   },
   addEdges: (edges) => {
-    set((state) => ({ edges: upsertById(state.edges, edges) }));
+    set((state) => {
+      const next = [...state.edges];
+      for (const edge of edges) {
+        const exists = next.some(
+          (current) =>
+            current.id === edge.id ||
+            (current.source === edge.source && current.target === edge.target),
+        );
+        if (!exists) next.push(edge);
+      }
+      return { edges: next };
+    });
   },
   onNodesChange: (changes) => {
     const removedIds = new Set(
@@ -61,12 +72,15 @@ export const createReactFlowSlice: StateCreator<
     set((state) => ({ edges: applyEdgeChanges(changes, state.edges) }));
   },
   onConnect: (connection) => {
-    set((state) => ({
-      edges: addEdge(
-        initEdge(connection.source, connection.target),
-        state.edges,
+    get().addEdges([
+      initEdge(
+        connection.source,
+        connection.target,
+        connection.sourceHandle,
+        connection.targetHandle,
+        crypto.randomUUID(),
       ),
-    }));
+    ]);
   },
   updateNodeInfo(id, data) {
     set((state) => ({
