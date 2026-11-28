@@ -11,10 +11,12 @@ import "@xyflow/react/dist/style.css";
 // import { useCallback } from "react";
 import STORE_SELECTORS from "../store/store";
 // import { initNode } from "./AudioClipNode/utils";
-import { NODE_TYPES } from "./consts";
+import AudioClipNode from "./AudioClipNode/AudioClipNode";
 import DevTools from "./debug/Devtools";
 import { useColorMode } from "./ui/color-mode";
 // import { genId } from "./utils";
+
+const NODE_TYPES = { audioTrackNode: AudioClipNode };
 
 export default function Canvas() {
   const { colorMode } = useColorMode(); // [Bug] Redundant rerender
