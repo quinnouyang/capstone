@@ -4,6 +4,17 @@ import { createNodeStore } from "./helpers/node-store";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("nodes", () => {
+  it("uses increasing node IDs after a node is deleted", () => {
+    const { store } = createNodeStore();
+    const id = store.getState().nextNodeId();
+    const node = { ...store.getState().nodes[0], id };
+    store.getState().addNodes([node]);
+    store.getState().onNodesChange([{ type: "remove", id }]);
+
+    expect(id).toBe("node 3");
+    expect(store.getState().nextNodeId()).toBe("node 4");
+  });
+
   it("adds a node", () => {
     const { store } = createNodeStore();
     const node = { ...store.getState().nodes[0], id: "new node" };
