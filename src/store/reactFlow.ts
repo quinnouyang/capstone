@@ -1,6 +1,8 @@
-import { addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
+import { addEdge, applyEdgeChanges } from "@xyflow/react";
 import { StateCreator } from "zustand";
 import { INIT_EDGES, INIT_NODES, initEdge } from "../components/consts";
+import { applyGraphNodeChanges } from "./reactFlow.changes";
+import { indexEdges, nodesById, validateEdges } from "./reactFlow.index";
 import { upsertById } from "./utils";
 import type { ReactFlowSlice } from "./reactFlow.types";
 import type { WebAudioSlice } from "./webAudio";
@@ -25,32 +27,63 @@ export const createReactFlowSlice: StateCreator<
   },
 
   getNode: (id) => {
-    const node = get().nodes.find((node) => node.id === id);
+    const node = nodesById(get().nodes).get(id);
     if (!node) throw Error(`Could not find node of ID ${id}`);
     return node;
   },
   getEdge: (id) => {
-    const edge = get().edges.find((edge) => edge.id === id);
+    const edge = indexEdges(get().edges).byId.get(id);
     if (!edge) throw Error(`Could not find edge of ID ${id}`);
     return edge;
   },
+
   addNodes: (nodes) => {
     set((state) => ({ nodes: upsertById(state.nodes, nodes) }));
   },
+  removeNode: (id) => get().onNodesChange([{ type: "remove", id }]),
+
   addEdges: (edges) => {
-    set((state) => ({ edges: upsertById(state.edges, edges) }));
+    set((state) => {
+      const next = [...state.edges, ...edges];
+      validateEdges(state.nodes, next);
+      return { edges: next };
+    });
   },
+  updateEdge: (id, patch) => {
+    set((state) => {
+      if (!indexEdges(state.edges).byId.has(id))
+        throw Error(`Could not find edge of ID ${id}`);
+      const edges = state.edges.map((edge) =>
+        edge.id === id ? { ...edge, ...patch, id } : edge,
+      );
+      validateEdges(state.nodes, edges);
+      return { edges };
+    });
+  },
+  removeEdge: (id) => get().onEdgesChange([{ type: "remove", id }]),
+
+  getOutgoingEdges: (id) => [
+    ...(indexEdges(get().edges).outgoing.get(id) ?? []),
+  ],
+  getIncomingEdges: (id) => [
+    ...(indexEdges(get().edges).incoming.get(id) ?? []),
+  ],
+  getOutputNodes: (id) =>
+    get()
+      .getOutgoingEdges(id)
+      .map((edge) => get().getNode(edge.target)),
+
   onNodesChange: (changes) => {
-    const removedIds = new Set(
+    const removed = new Set(
       changes
         .filter((change) => change.type === "remove")
         .map((change) => change.id),
     );
-    const removedNodes = get().nodes.filter((node) => removedIds.has(node.id));
-    set((state) => ({ nodes: applyNodeChanges(changes, state.nodes) }));
+    const removedNodes = get().nodes.filter((node) => removed.has(node.id));
+    set((state) => applyGraphNodeChanges(state.nodes, state.edges, changes));
     for (const node of removedNodes) {
       if (
-        !get().nodes.some((current) => current.id === node.id) &&
+        !nodesById(get().nodes).has(node.id) &&
         node.data.src?.startsWith("blob:")
       ) {
         URL.revokeObjectURL(node.data.src);
@@ -58,15 +91,22 @@ export const createReactFlowSlice: StateCreator<
     }
   },
   onEdgesChange: (changes) => {
-    set((state) => ({ edges: applyEdgeChanges(changes, state.edges) }));
+    set((state) => {
+      const edges = applyEdgeChanges(changes, state.edges);
+      validateEdges(state.nodes, edges);
+      return { edges };
+    });
   },
+
   onConnect: (connection) => {
-    set((state) => ({
-      edges: addEdge(
+    set((state) => {
+      const edges = addEdge(
         initEdge(connection.source, connection.target),
         state.edges,
-      ),
-    }));
+      );
+      validateEdges(state.nodes, edges);
+      return { edges };
+    });
   },
   updateNodeInfo(id, data) {
     set((state) => ({
@@ -74,10 +114,5 @@ export const createReactFlowSlice: StateCreator<
         node.id === id ? { ...node, data: { ...node.data, ...data } } : node,
       ),
     }));
-  },
-  getOutputNodes: (id) => {
-    return get()
-      .edges.filter((e) => e.source === id)
-      .map((e) => get().getNode(e.target));
   },
 });

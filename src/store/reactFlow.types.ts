@@ -17,7 +17,12 @@ type GraphActions = {
   getNode: (id: string) => AudioClipNodeType;
   getEdge: (id: string) => Edge;
   addNodes: (nodes: AudioClipNodeType[]) => void;
+  removeNode: (id: string) => void;
   addEdges: (edges: Edge[]) => void;
+  updateEdge: (id: string, patch: Partial<Omit<Edge, "id">>) => void;
+  removeEdge: (id: string) => void;
+  getOutgoingEdges: (id: string) => Edge[];
+  getIncomingEdges: (id: string) => Edge[];
 
   onNodesChange: OnNodesChange<AudioClipNodeType>;
   onEdgesChange: OnEdgesChange;

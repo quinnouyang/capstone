@@ -85,3 +85,78 @@ describe("edges", () => {
     expect(outputs).toContainEqual(store.getState().getNode(edge.target));
   });
 });
+
+describe("graph integrity", () => {
+  it("removes incoming and outgoing edges in the same update as the node", () => {
+    const { store } = createNodeStore();
+    const id = store.getState().nodes[0].id;
+    const snapshots: boolean[] = [];
+    const unsubscribe = store.subscribe((state) => {
+      if (!state.nodes.some((node) => node.id === id)) {
+        snapshots.push(
+          state.edges.some((edge) => edge.source === id || edge.target === id),
+        );
+      }
+    });
+
+    store.getState().removeNode(id);
+
+    unsubscribe();
+    expect(snapshots).toEqual([false]);
+    expect(store.getState().getIncomingEdges(id)).toEqual([]);
+    expect(store.getState().getOutgoingEdges(id)).toEqual([]);
+  });
+
+  it("rejects edges with missing endpoints without changing the graph", () => {
+    const { store } = createNodeStore();
+    const edges = store.getState().edges;
+
+    expect(() =>
+      store.getState().addEdges([
+        {
+          id: "bad",
+          source: "missing",
+          target: store.getState().nodes[0].id,
+        },
+      ]),
+    ).toThrow();
+    expect(store.getState().edges).toBe(edges);
+  });
+
+  it("updates incoming and outgoing queries when an edge changes", () => {
+    const { store } = createNodeStore();
+    const edge = store.getState().edges[0];
+    const newTarget = store.getState().nodes[0].id;
+    store.getState().getIncomingEdges(edge.target);
+
+    store.getState().updateEdge(edge.id, { target: newTarget });
+
+    expect(
+      store
+        .getState()
+        .getIncomingEdges(newTarget)
+        .some((item) => item.id === edge.id),
+    ).toBe(true);
+    expect(
+      store
+        .getState()
+        .getIncomingEdges(edge.target)
+        .some((item) => item.id === edge.id),
+    ).toBe(false);
+    expect(
+      store
+        .getState()
+        .getOutgoingEdges(edge.source)
+        .find((item) => item.id === edge.id)?.target,
+    ).toBe(newTarget);
+  });
+
+  it("rejects duplicate edge IDs", () => {
+    const { store } = createNodeStore();
+    const edge = store.getState().edges[0];
+
+    expect(() => store.getState().addEdges([edge])).toThrow(
+      "Duplicate edge ID",
+    );
+  });
+});
