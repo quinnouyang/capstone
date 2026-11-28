@@ -15,6 +15,14 @@ export const createReactFlowSlice: StateCreator<
 > = (set, get) => ({
   nodes: INIT_NODES,
   edges: INIT_EDGES,
+  // Temporary readable IDs for debugging; replace with durable IDs later.
+  nextNodeNumber: INIT_NODES.length,
+
+  nextNodeId: () => {
+    const id = `node ${get().nextNodeNumber}`;
+    set((state) => ({ nextNodeNumber: state.nextNodeNumber + 1 }));
+    return id;
+  },
 
   getNode: (id) => {
     const node = get().nodes.find((node) => node.id === id);
