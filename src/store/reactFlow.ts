@@ -41,7 +41,21 @@ export const createReactFlowSlice: StateCreator<
     set((state) => ({ edges: upsertById(state.edges, edges) }));
   },
   onNodesChange: (changes) => {
+    const removedIds = new Set(
+      changes
+        .filter((change) => change.type === "remove")
+        .map((change) => change.id),
+    );
+    const removedNodes = get().nodes.filter((node) => removedIds.has(node.id));
     set((state) => ({ nodes: applyNodeChanges(changes, state.nodes) }));
+    for (const node of removedNodes) {
+      if (
+        !get().nodes.some((current) => current.id === node.id) &&
+        node.data.src?.startsWith("blob:")
+      ) {
+        URL.revokeObjectURL(node.data.src);
+      }
+    }
   },
   onEdgesChange: (changes) => {
     set((state) => ({ edges: applyEdgeChanges(changes, state.edges) }));

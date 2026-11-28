@@ -27,6 +27,7 @@ export default function AudioClipNode({
 
   const initAudioData = STORE_SELECTORS.initAudioData();
   const updateAudioData = STORE_SELECTORS.updateAudioData();
+  const removeAudioData = STORE_SELECTORS.removeAudioData();
   const nodeAudioData = STORE_SELECTORS.nodeAudioData();
   // const getOutputNodes = STORE_SELECTORS.getOutputNodes();
 
@@ -50,24 +51,8 @@ export default function AudioClipNode({
     if (!el) return console.warn("AudioTrackNode: ref is null");
 
     void initAudioData(id, el);
-  }, [id, initAudioData]);
-
-  // TODO: Figure out why we needed this event listener
-  // useEffect(() => {
-  //   const el = ref.current;
-  //   if (!el) return console.warn("AudioTrackNode: ref is null");
-
-  //   const onEnded = () => {
-  //     getOutputNodes(id).forEach(({ id }) => {
-  //       play(id);
-  //     });
-  //   };
-  //   el.addEventListener("ended", onEnded);
-
-  //   return () => {
-  //     el.removeEventListener("ended", onEnded);
-  //   };
-  // }, [ref, getOutputNodes]);
+    return () => removeAudioData(id, el);
+  }, [id, initAudioData, removeAudioData]);
 
   // // Pause node if global isPlaying false (pausing one node pauses others)
   useEffect(() => {

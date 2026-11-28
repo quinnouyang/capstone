@@ -24,16 +24,7 @@ type Functions = {
 
   initAudioData: (id: string, el: HTMLAudioElement) => Promise<void>;
   updateAudioData: (id: string, data: Partial<AudioClipData>) => void;
-  // getAudioData: (id: string) => AudioClipData | undefined;
-
-  // addStarting: (id: string) => void;
-  // addEnabled: (id: string) => void;
-  // removeStarting: (id: string) => void;
-  // removeEnabled: (id: string) => void;
-  // clearStarting: () => void;
-  // clearEnabled: () => void;
-
-  // refreshDuration: (time: number) => void;
+  removeAudioData: (id: string, el: HTMLAudioElement) => void;
 };
 
 export type WebAudioSlice = State & Functions;
@@ -78,20 +69,26 @@ export const createWebAudioSlice: StateCreator<
       el.play();
     },
 
-    // TODO: Unslop me
     initAudioData: async (id: string, el: HTMLAudioElement) => {
       let srcNode = sourceNodes.get(el);
       if (!srcNode) {
         srcNode = get().ctx.createMediaElementSource(el);
-        srcNode.connect(get().ctx.destination);
         sourceNodes.set(el, srcNode);
       }
-      const data = { el, srcNode };
+      const previous = get().nodeAudioData.get(id);
+      if (previous && previous.el !== el) {
+        previous.el.pause();
+        previous.srcNode.disconnect();
+      }
+      // Reconnect a cached source after an effect cleanup (including Strict Mode).
+      srcNode.disconnect();
+      srcNode.connect(get().ctx.destination);
+      const data = { el, srcNode, file: previous?.file };
       set(({ nodeAudioData }) => ({
         nodeAudioData: new Map(nodeAudioData).set(id, data),
       }));
 
-      if (!el.src) return;
+      if (!el.src || data.file) return;
       try {
         const response = await fetch(el.src);
         if (!response.ok) throw Error(`Audio fetch failed: ${response.status}`);
@@ -106,7 +103,6 @@ export const createWebAudioSlice: StateCreator<
         console.warn("Could not load initial audio file", id, error);
       }
     },
-    // TODO: Unslop me
     updateAudioData: (id: string, data: Partial<AudioClipData>) => {
       const previous = get().nodeAudioData.get(id);
       if (!previous) return;
@@ -124,41 +120,16 @@ export const createWebAudioSlice: StateCreator<
         };
       });
     },
-    // getAudioData: (id: string) => {
-    //   const data = get().nodeAudioData.get(id);
-    //   if (!data) console.warn(`Could not find audio data of ID ${id}`);
-    //   return data;
-    // },
-
-    // addStarting: (id) => {
-    //   set((state) => ({
-    //     startingNodes: [...state.startingNodes, id],
-    //   }));
-    // },
-    // addEnabled: (id) => {
-    //   set((state) => ({
-    //     enabledNodes: [...state.enabledNodes, id],
-    //   }));
-    // },
-    // removeStarting: (id) => {
-    //   set((state) => ({
-    //     startingNodes: state.startingNodes.filter((_id) => _id !== id),
-    //   }));
-    // },
-    // removeEnabled: (id) => {
-    //   set((state) => ({
-    //     enabledNodes: state.enabledNodes.filter((_id) => _id !== id),
-    //   }));
-    // },
-    // clearStarting: () => {
-    //   set(() => ({ startingNodes: [] }));
-    // },
-    // clearEnabled: () => {
-    //   set(() => ({ enabledNodes: [] }));
-    // },
-
-    // refreshDuration: () => {
-    //   set({ duration: 0 }); // [TODO] Calculate longest traversal duration...
-    // },
+    removeAudioData: (id, el) => {
+      const current = get().nodeAudioData.get(id);
+      if (!current || current.el !== el) return;
+      el.pause();
+      current.srcNode.disconnect();
+      set(({ nodeAudioData }) => {
+        const next = new Map(nodeAudioData);
+        next.delete(id);
+        return { nodeAudioData: next };
+      });
+    },
   };
 };
