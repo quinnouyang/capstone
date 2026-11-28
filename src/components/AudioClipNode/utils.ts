@@ -15,9 +15,10 @@ export function initNode(
   position: XYPosition,
   // name?: string,
   src?: string,
+  id = genId(idx, "node"),
 ): AudioClipNodeType {
   return {
-    id: genId(idx, "node"),
+    id,
     position,
     data: {
       src,
