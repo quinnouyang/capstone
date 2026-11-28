@@ -1,4 +1,4 @@
-import { addEdge, applyEdgeChanges } from "@xyflow/react";
+import { applyEdgeChanges } from "@xyflow/react";
 import { StateCreator } from "zustand";
 import { INIT_EDGES, INIT_NODES, initEdge } from "../components/consts";
 import { applyGraphNodeChanges } from "./reactFlow.changes";
@@ -99,14 +99,15 @@ export const createReactFlowSlice: StateCreator<
   },
 
   onConnect: (connection) => {
-    set((state) => {
-      const edges = addEdge(
-        initEdge(connection.source, connection.target),
-        state.edges,
-      );
-      validateEdges(state.nodes, edges);
-      return { edges };
-    });
+    get().addEdges([
+      initEdge(
+        connection.source,
+        connection.target,
+        connection.sourceHandle,
+        connection.targetHandle,
+        crypto.randomUUID(),
+      ),
+    ]);
   },
   updateNodeInfo(id, data) {
     set((state) => ({

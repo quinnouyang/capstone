@@ -160,3 +160,24 @@ describe("graph integrity", () => {
     );
   });
 });
+
+describe("connections", () => {
+  it("preserves handles and allows parallel connections", () => {
+    const { store } = createNodeStore();
+    const [source, target] = store.getState().nodes;
+    const connection = {
+      source: source.id,
+      target: target.id,
+      sourceHandle: "out",
+      targetHandle: "in",
+    };
+
+    store.getState().onConnect(connection);
+    store.getState().onConnect(connection);
+
+    const added = store.getState().edges.slice(-2);
+    expect(added[0]).toMatchObject(connection);
+    expect(added[1]).toMatchObject(connection);
+    expect(added[0].id).not.toBe(added[1].id);
+  });
+});
