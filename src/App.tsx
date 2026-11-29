@@ -11,7 +11,7 @@ export default function App() {
       <ReactFlowProvider>
         <Flex w="100vw" h="100vh" direction="column">
           <Toolbar />
-          <Stack h="full">
+          <Stack flex="1" minH={0} position="relative">
             <Sidebar />
             <Canvas />
           </Stack>
