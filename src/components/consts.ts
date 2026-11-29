@@ -16,10 +16,10 @@ export function initEdge(
   target: string,
   sourceHandle: string | null = "out",
   targetHandle: string | null = "in",
-  id = `${source}-${target}`,
+  id: string | null = null
 ): Edge {
   return {
-    id,
+    id: id ?? `${source}/${sourceHandle} - ${target}/${targetHandle}`,
     source,
     target,
     sourceHandle,

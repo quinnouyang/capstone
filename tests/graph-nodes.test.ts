@@ -1,18 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNodeStore } from "./helpers/node-store";
+import { initNode } from "../src/components/AudioClipNode/utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("nodes", () => {
   it("uses increasing node IDs after a node is deleted", () => {
     const { store } = createNodeStore();
-    const id = store.getState().nextNodeId();
-    const node = { ...store.getState().nodes[0], id };
+    const node = initNode(store.getState().nextNodeIndex(), { x: 0, y: 0 });
+    const { id } = node;
     store.getState().addNodes([node]);
     store.getState().onNodesChange([{ type: "remove", id }]);
 
-    expect(id).toBe("node 3");
-    expect(store.getState().nextNodeId()).toBe("node 4");
+    expect(id).toBe("node-3");
+    expect(store.getState().nextNodeIndex()).toBe(4);
   });
 
   it("adds a node", () => {

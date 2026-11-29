@@ -15,13 +15,12 @@ export const createReactFlowSlice: StateCreator<
 > = (set, get) => ({
   nodes: INIT_NODES,
   edges: INIT_EDGES,
-  // Temporary readable IDs for debugging; replace with durable IDs later.
-  nextNodeNumber: INIT_NODES.length,
+  _nextNodeIdx: INIT_NODES.length, // For ever-incrementing node IDs: `node-1`, `node-2`, ...
 
-  nextNodeId: () => {
-    const id = `node ${get().nextNodeNumber}`;
-    set((state) => ({ nextNodeNumber: state.nextNodeNumber + 1 }));
-    return id;
+  nextNodeIndex: () => {
+    const index = get()._nextNodeIdx;
+    set((state) => ({ _nextNodeIdx: state._nextNodeIdx + 1 }));
+    return index;
   },
 
   getNode: (id) => {
@@ -34,6 +33,7 @@ export const createReactFlowSlice: StateCreator<
     if (!edge) throw Error(`Could not find edge of ID ${id}`);
     return edge;
   },
+
   addNodes: (nodes) => {
     set((state) => ({ nodes: upsertById(state.nodes, nodes) }));
   },
@@ -51,6 +51,7 @@ export const createReactFlowSlice: StateCreator<
       return { edges: next };
     });
   },
+
   onNodesChange: (changes) => {
     const removedIds = new Set(
       changes
@@ -78,10 +79,10 @@ export const createReactFlowSlice: StateCreator<
         connection.target,
         connection.sourceHandle,
         connection.targetHandle,
-        crypto.randomUUID(),
       ),
     ]);
   },
+
   updateNodeInfo(id, data) {
     set((state) => ({
       nodes: state.nodes.map((node) =>
