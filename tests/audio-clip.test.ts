@@ -4,7 +4,7 @@ import { initNode } from "../src/components/AudioClipNode/utils";
 it("creates a positioned audio clip with its source", () => {
   const node = initNode(42, { x: 10, y: 20 }, "/clip.wav");
   expect(node).toMatchObject({
-    id: "node 42",
+    id: "node-42",
     position: { x: 10, y: 20 },
     data: { src: "/clip.wav" },
     type: "audioTrackNode",

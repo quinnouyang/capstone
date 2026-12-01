@@ -9,11 +9,11 @@ import type { AudioClipNodeType } from "../components/AudioClipNode/utils";
 type GraphState = {
   nodes: AudioClipNodeType[];
   edges: Edge[];
-  nextNodeNumber: number;
+  _nextNodeIdx: number;
 };
 
 type GraphActions = {
-  nextNodeId: () => string;
+  nextNodeIndex: () => number;
   getNode: (id: string) => AudioClipNodeType;
   getEdge: (id: string) => Edge;
   addNodes: (nodes: AudioClipNodeType[]) => void;

@@ -1,4 +1,4 @@
-import { addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
+import { applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
 import { StateCreator } from "zustand";
 import { INIT_EDGES, INIT_NODES, initEdge } from "../components/consts";
 import { upsertById } from "./utils";
@@ -15,13 +15,12 @@ export const createReactFlowSlice: StateCreator<
 > = (set, get) => ({
   nodes: INIT_NODES,
   edges: INIT_EDGES,
-  // Temporary readable IDs for debugging; replace with durable IDs later.
-  nextNodeNumber: INIT_NODES.length,
+  _nextNodeIdx: INIT_NODES.length, // For ever-incrementing node IDs: `node-1`, `node-2`, ...
 
-  nextNodeId: () => {
-    const id = `node ${get().nextNodeNumber}`;
-    set((state) => ({ nextNodeNumber: state.nextNodeNumber + 1 }));
-    return id;
+  nextNodeIndex: () => {
+    const index = get()._nextNodeIdx;
+    set((state) => ({ _nextNodeIdx: state._nextNodeIdx + 1 }));
+    return index;
   },
 
   getNode: (id) => {
@@ -34,12 +33,25 @@ export const createReactFlowSlice: StateCreator<
     if (!edge) throw Error(`Could not find edge of ID ${id}`);
     return edge;
   },
+
   addNodes: (nodes) => {
     set((state) => ({ nodes: upsertById(state.nodes, nodes) }));
   },
   addEdges: (edges) => {
-    set((state) => ({ edges: upsertById(state.edges, edges) }));
+    set((state) => {
+      const next = [...state.edges];
+      for (const edge of edges) {
+        const exists = next.some(
+          (current) =>
+            current.id === edge.id ||
+            (current.source === edge.source && current.target === edge.target),
+        );
+        if (!exists) next.push(edge);
+      }
+      return { edges: next };
+    });
   },
+
   onNodesChange: (changes) => {
     const removedIds = new Set(
       changes
@@ -61,13 +73,16 @@ export const createReactFlowSlice: StateCreator<
     set((state) => ({ edges: applyEdgeChanges(changes, state.edges) }));
   },
   onConnect: (connection) => {
-    set((state) => ({
-      edges: addEdge(
-        initEdge(connection.source, connection.target),
-        state.edges,
+    get().addEdges([
+      initEdge(
+        connection.source,
+        connection.target,
+        connection.sourceHandle,
+        connection.targetHandle,
       ),
-    }));
+    ]);
   },
+
   updateNodeInfo(id, data) {
     set((state) => ({
       nodes: state.nodes.map((node) =>

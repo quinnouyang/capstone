@@ -11,13 +11,19 @@ export const INIT_NODES: AudioClipNodeType[] = [
   initNode(2, { x: 800, y: -200 }, src1),
 ];
 
-export function initEdge(source: string, target: string): Edge {
+export function initEdge(
+  source: string,
+  target: string,
+  sourceHandle: string | null = "out",
+  targetHandle: string | null = "in",
+  id: string | null = null
+): Edge {
   return {
-    id: `${source}-${target}`,
+    id: id ?? `${source}/${sourceHandle} - ${target}/${targetHandle}`,
     source,
     target,
-    sourceHandle: "out",
-    targetHandle: "in",
+    sourceHandle,
+    targetHandle,
     markerEnd: {
       type: MarkerType.ArrowClosed,
       width: 36,

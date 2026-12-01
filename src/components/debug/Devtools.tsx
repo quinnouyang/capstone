@@ -9,6 +9,7 @@ import {
 import "./index.css";
 
 import ChangeLogger from "./ChangeLogger";
+import { isDevelopmentModeOn } from "./developmentMode";
 import EdgeInspector from "./EdgeInspector";
 import NodeInspector from "./NodeInspector";
 import StoreInspector from "./StoreInspector";
@@ -19,7 +20,9 @@ export default function DevTools() {
   const [nodeInspectorActive, setNodeInspectorActive] = useState(false);
   const [edgeInspectorActive, setEdgeInspectorActive] = useState(false);
   const [viewportLoggerActive, setViewportLoggerActive] = useState(false);
-  const [storeInspectorActive, setStoreInspectorActive] = useState(false);
+  const [storeInspectorActive, setStoreInspectorActive] = useState(
+    isDevelopmentModeOn(),
+  );
 
   return (
     <div className="react-flow__devtools">

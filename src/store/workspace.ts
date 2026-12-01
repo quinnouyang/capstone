@@ -1,4 +1,5 @@
 import { StateCreator } from "zustand";
+import { isDevelopmentModeOn } from "../components/debug/developmentMode";
 
 type State = {
   sidebarOpen: boolean;
@@ -19,8 +20,9 @@ export const createWorkspaceSlice: StateCreator<
   WorkspaceSlice
 > = (set) => {
   return {
-    sidebarOpen: true,
-    devtoolsOpen: false,
+    // Prefer DevTools over Sidebar in dev mode
+    sidebarOpen: !isDevelopmentModeOn(),
+    devtoolsOpen: isDevelopmentModeOn(),
 
     toggleSidebar: () => {
       set((state) => ({ sidebarOpen: !state.sidebarOpen }));

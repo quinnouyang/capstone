@@ -1,18 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNodeStore } from "./helpers/node-store";
+import { initNode } from "../src/components/AudioClipNode/utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("nodes", () => {
   it("uses increasing node IDs after a node is deleted", () => {
     const { store } = createNodeStore();
-    const id = store.getState().nextNodeId();
-    const node = { ...store.getState().nodes[0], id };
+    const node = initNode(store.getState().nextNodeIndex(), { x: 0, y: 0 });
+    const { id } = node;
     store.getState().addNodes([node]);
     store.getState().onNodesChange([{ type: "remove", id }]);
 
-    expect(id).toBe("node 3");
-    expect(store.getState().nextNodeId()).toBe("node 4");
+    expect(id).toBe("node-3");
+    expect(store.getState().nextNodeIndex()).toBe(4);
   });
 
   it("adds a node", () => {
@@ -58,7 +59,8 @@ describe("nodes", () => {
 describe("edges", () => {
   it("adds an edge", () => {
     const { store } = createNodeStore();
-    const edge = { ...store.getState().edges[0], id: "new edge" };
+    const node = store.getState().nodes[0];
+    const edge = { id: "new edge", source: node.id, target: node.id };
 
     store.getState().addEdges([edge]);
 
@@ -83,5 +85,44 @@ describe("edges", () => {
     const outputs = store.getState().getOutputNodes(edge.source);
 
     expect(outputs).toContainEqual(store.getState().getNode(edge.target));
+  });
+});
+
+describe("connections", () => {
+  it("preserves the selected handles", () => {
+    const { store } = createNodeStore();
+    const [, target, source] = store.getState().nodes;
+    const connection = {
+      source: source.id,
+      target: target.id,
+      sourceHandle: "out",
+      targetHandle: "in",
+    };
+
+    store.getState().onConnect(connection);
+
+    expect(store.getState().edges.at(-1)).toMatchObject(connection);
+  });
+
+  it("allows only one edge from a source to a target", () => {
+    const { store } = createNodeStore();
+    const [, target, source] = store.getState().nodes;
+    const connection = {
+      source: source.id,
+      target: target.id,
+      sourceHandle: "out",
+      targetHandle: "in",
+    };
+
+    store.getState().onConnect(connection);
+    store.getState().onConnect({ ...connection, sourceHandle: "another" });
+
+    expect(
+      store
+        .getState()
+        .edges.filter(
+          (edge) => edge.source === source.id && edge.target === target.id,
+        ),
+    ).toHaveLength(1);
   });
 });
