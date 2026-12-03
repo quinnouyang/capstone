@@ -182,8 +182,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       peaks.js:
-        specifier: ^3.4.2
-        version: 3.4.2(konva@9.3.22)(waveform-data@4.5.2)
+        specifier: ^4.0.0
+        version: 4.0.0(konva@9.3.22)(waveform-data@4.5.2)
       react:
         specifier: ^19.1.0
         version: 19.3.1
@@ -2054,12 +2054,12 @@ packages:
     resolution: {integrity: sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ==}
     engines: {node: '>= 14.16'}
 
-  peaks.js@3.4.2:
-    resolution: {integrity: sha512-cgKooOBIBwIiLBCIOYbrFH4+8TmeDMV9KbqR31cFRlvWwBVOgEuDdNgX0szmOw4F4cjSM5IjqovfrUYKlDl/JA==}
-    engines: {node: '>= 8.11.2'}
+  peaks.js@4.0.0:
+    resolution: {integrity: sha512-nd4iFkczr0/7OwCtKKt0k7DwDLqJtfYWim7TIR3WzhF3hvepQn9laIZ16P8IHlDK2JFlBhn8X+IAOtUBMlPLxg==}
+    engines: {node: '>= 20.0.0'}
     peerDependencies:
       konva: '>= 8.3.14 < 10'
-      waveform-data: '>= 4.3.0 < 5'
+      waveform-data: '>= 4.5.2 < 5'
 
   perfect-freehand@1.2.3:
     resolution: {integrity: sha512-bHZSfqDHGNlPpgH2yxXgPHlQSPpEbo+qg7li0M78J9vNAi2yjwLeA4x79BEQhX44lEWpCLSFCeRZwpw0niiXPA==}
@@ -4618,7 +4618,7 @@ snapshots:
 
   pathval@2.0.1: {}
 
-  peaks.js@3.4.2(konva@9.3.22)(waveform-data@4.5.2):
+  peaks.js@4.0.0(konva@9.3.22)(waveform-data@4.5.2):
     dependencies:
       eventemitter3: 5.0.4
       konva: 9.3.22
